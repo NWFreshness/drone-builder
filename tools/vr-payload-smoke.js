@@ -54,11 +54,11 @@ function payloads() {
       try {
         const g = VS.partMesh(it.vr);
         groups++;
-        for (const c of g.children) {
+        g.traverse(c => {
           if (c.isLineSegments2 || c.type === 'LineSegments2') { segs += c.geometry.attributes.instanceStart ? c.geometry.attributes.instanceStart.count : 0; }
           else if (c.isMesh) { meshes++; tris += (c.geometry.attributes.position ? c.geometry.attributes.position.count / 3 : 0); }
           else if (c.isLine) wires++;
-        }
+        });
       } catch (e) { bad++; console.error(`  FAIL ${d.id}/${it.key}: ${e.message}`); }
     }
     totalTris += tris; totalSegs += segs;

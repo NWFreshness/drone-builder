@@ -861,7 +861,7 @@ const DL_DRONES = [
     facts:[['Wheelbase','225 mm'], ['Props','5.1 in, 3 blades'], ['Battery','6S 1300 mAh'], ['Weight','about 650 g']],
     geo:{ style:'xplate', motors:DL_QUAD, arm:112, armW:14, propR:65, blades:3, motorR:14, motorH:18, plateL:104, plateW:44,
           standH:28, stack:30.5, action:true, batt:[72, 35, 38], cells:'6S', propCol:'#ef6a4c' },
-    wt:{frame:38, arms:36, motors:132, esc:14, fc:8, camera:28, wiring:18, shell:30, payload:0, battery:210, props:20},
+    wt:{frame:38, arms:36, motors:132, esc:14, fc:8, camera:28, wiring:18, shell:146, payload:0, battery:210, props:20},
     fly:{ mass:.65, twr:9, tau:.035, kd:.055, rate:[200, 670, .54], yawRate:[200, 600, .5], modes:['acro', 'angle'], crashV:8,
           uptilt:30, cells:6, mAh:1300, Imax:150, kQ:.016, cam:'fpv' } },
 
@@ -870,7 +870,7 @@ const DL_DRONES = [
     facts:[['Wheelbase','140 mm'], ['Props','3 in in ducts'], ['Battery','4S 850 mAh'], ['Weight','about 370 g']],
     geo:{ style:'duct', motors:DL_QUAD, arm:70, armW:10, propR:38, blades:3, motorR:9, motorH:12, ductR:41, ductH:24,
           stack:20, batt:[60, 31, 26], cells:'4S', propCol:'#8fd0f0' },
-    wt:{frame:45, arms:40, motors:64, esc:7, fc:6, camera:34, wiring:10, shell:16, payload:0, battery:105, props:8},
+    wt:{frame:45, arms:40, motors:64, esc:7, fc:6, camera:34, wiring:10, shell:36, payload:0, battery:120, props:8},
     fly:{ mass:.37, twr:5, tau:.045, kd:.11, rate:[150, 480, .4], yawRate:[150, 400, .4], modes:['acro', 'angle'], crashV:5.5,
           uptilt:12, cells:4, mAh:850, Imax:60, kQ:.014, cam:'fpv', ducts:true } },
 
@@ -878,7 +878,7 @@ const DL_DRONES = [
     blurb:'A folding sub-250 g camera drone. GPS holds it still when you let go of the sticks.',
     facts:[['Diagonal','247 mm'], ['Props','4 in, 2 blades'], ['Battery','2S 2450 mAh'], ['Weight','249 g']],
     geo:{ style:'shell', motors:DL_QUAD, propR:50, blades:2, motorR:8, cells:'2S', propCol:'#3d3935' },
-    wt:{frame:48, arms:22, motors:28, esc:6, fc:12, camera:32, wiring:4, shell:20, payload:0, battery:77, props:4},
+    wt:{frame:44, arms:22, motors:28, esc:6, fc:12, camera:32, wiring:4, shell:20, payload:0, battery:77, props:4},
     fly:{ mass:.249, twr:2.4, tau:.05, kd:.035, rate:[100, 200, .2], yawRate:[60, 120, .2], modes:['gps', 'sport', 'cine'], crashV:3.2,
           uptilt:-10, cells:2, mAh:2450, Imax:16, kQ:.012, cam:'gimbal' } },
 
@@ -887,7 +887,7 @@ const DL_DRONES = [
     facts:[['Diagonal','1240 mm'], ['Props','18 in, 2 blades'], ['Battery','2 x 6S 16000 mAh'], ['Weight','about 22 kg']],
     geo:{ style:'round', motors:dlRing(8, 22.5), arm:620, propR:228, blades:2, motorR:44, gearH:300, plateR:165, gimbal:'cine',
           cells:'2x 6S', propCol:'#3d3935' },
-    wt:{frame:1900, arms:1600, motors:2800, esc:640, fc:260, camera:4200, wiring:420, shell:380, payload:0, battery:9200, props:560},
+    wt:{frame:1940, arms:1600, motors:2800, esc:640, fc:260, camera:4200, wiring:420, shell:380, payload:0, battery:9200, props:560},
     fly:{ mass:22, twr:1.9, tau:.18, kd:.47, rate:[60, 120, .2], yawRate:[40, 80, .2], modes:['gps', 'angle'], crashV:2.5,
           uptilt:-15, cells:6, mAh:32000, Imax:420, kQ:.02, cam:'gimbal' } },
 
@@ -896,7 +896,7 @@ const DL_DRONES = [
     facts:[['Wheelbase','215 mm'], ['Props','5 in, 3 blades'], ['Battery','6S 1100 mAh'], ['Weight','about 520 g']],
     geo:{ style:'xplate', motors:[{a:35,dir:1},{a:145,dir:-1},{a:215,dir:1},{a:325,dir:-1}], arm:108, armW:13, propR:63, blades:3,
           motorR:14, motorH:17, plateL:96, plateW:34, standH:22, stack:30.5, batt:[70, 34, 34], cells:'6S', propCol:'#f3a6bb' },
-    wt:{frame:30, arms:30, motors:128, esc:14, fc:8, camera:22, wiring:16, shell:22, payload:0, battery:185, props:18},
+    wt:{frame:38, arms:38, motors:136, esc:14, fc:8, camera:22, wiring:16, shell:30, payload:0, battery:200, props:18},
     fly:{ mass:.52, twr:11, tau:.03, kd:.045, rate:[230, 800, .5], yawRate:[200, 600, .5], modes:['acro', 'angle'], crashV:7,
           uptilt:40, cells:6, mAh:1100, Imax:160, kQ:.016, cam:'fpv' } },
 
@@ -905,7 +905,7 @@ const DL_DRONES = [
     facts:[['Wheelbase','315 mm'], ['Props','7 in, 2 blades'], ['Battery','6S 4000 mAh Li-ion'], ['Weight','about 1050 g']],
     geo:{ style:'xplate', motors:DL_QUAD, arm:158, armW:16, propR:89, blades:2, motorR:17, motorH:20, plateL:120, plateW:48,
           standH:30, stack:30.5, gps:true, batt:[72, 44, 42], cells:'6S Li-ion', propCol:'#93d3b0' },
-    wt:{frame:60, arms:64, motors:200, esc:16, fc:9, camera:38, wiring:22, shell:40, payload:0, battery:560, props:24},
+    wt:{frame:60, arms:64, motors:200, esc:16, fc:9, camera:38, wiring:22, shell:57, payload:0, battery:560, props:24},
     fly:{ mass:1.05, twr:4.5, tau:.06, kd:.05, rate:[160, 500, .4], yawRate:[150, 400, .4], modes:['acro', 'angle'], crashV:7,
           uptilt:20, cells:6, mAh:4000, Imax:70, kQ:.017, cam:'fpv' } },
 
@@ -914,7 +914,7 @@ const DL_DRONES = [
     facts:[['Wheelbase','65 mm'], ['Props','31 mm, 4 blades'], ['Battery','1S 300 mAh'], ['Weight','28 g']],
     geo:{ style:'duct', whoop:true, motors:DL_QUAD, arm:23, armW:4, propR:15.5, blades:4, motorR:3.6, motorH:8, ductR:17, ductH:12,
           stack:0, batt:[34, 12, 7], cells:'1S', propCol:'#f4b829' },
-    wt:{frame:4.2, arms:0, motors:7.6, esc:0, fc:3.4, camera:3.2, wiring:0.6, shell:1.2, payload:0, battery:7.2, props:0.8},
+    wt:{frame:4.0, arms:0, motors:7.6, esc:0, fc:3.4, camera:3.2, wiring:0.6, shell:1.2, payload:0, battery:7.2, props:0.8},
     fly:{ mass:.028, twr:3.4, tau:.02, kd:.006, rate:[180, 720, .5], yawRate:[180, 600, .5], modes:['acro', 'angle'], crashV:9,
           uptilt:15, cells:1, mAh:300, Imax:7, kQ:.012, cam:'fpv', ducts:true } },
 
@@ -923,7 +923,7 @@ const DL_DRONES = [
     facts:[['Wheelbase','264 mm'], ['Props','6 in, 3 blades'], ['Battery','4S 4500 mAh'], ['Weight','about 1.15 kg']],
     geo:{ style:'strike', motors:DL_QUAD, arm:132, armW:16, propR:76, blades:3, motorR:16, motorH:19, plateL:110, plateW:62,
           standH:30, stack:30.5, batt:[96, 46, 34], cells:'4S', propCol:'#e2483d' },
-    wt:{frame:105, arms:70, motors:240, esc:18, fc:14, camera:40, wiring:25, shell:110, payload:190, battery:290, props:45},
+    wt:{frame:108, arms:70, motors:240, esc:18, fc:14, camera:40, wiring:25, shell:110, payload:190, battery:290, props:45},
     fly:{ mass:1.15, twr:5.2, tau:.05, kd:.06, rate:[190, 620, .5], yawRate:[170, 520, .45], modes:['acro', 'angle'], crashV:7.5,
           uptilt:25, cells:4, mAh:4500, Imax:90, kQ:.017, cam:'fpv' } },
 
@@ -932,7 +932,7 @@ const DL_DRONES = [
     facts:[['Diagonal','960 mm'], ['Props','15 in, 2 blades'], ['Battery','6S 10000 mAh'], ['Weight','about 7 kg']],
     geo:{ style:'round', motors:dlRing(6, 30), arm:480, propR:190, blades:2, motorR:34, gearH:230, plateR:130, gimbal:'map',
           cells:'6S', propCol:'#3d3935' },
-    wt:{frame:900, arms:600, motors:960, esc:300, fc:180, camera:650, wiring:220, shell:260, payload:0, battery:2600, props:260},
+    wt:{frame:970, arms:600, motors:960, esc:300, fc:180, camera:650, wiring:220, shell:260, payload:0, battery:2600, props:260},
     fly:{ mass:7, twr:2.1, tau:.12, kd:.2, rate:[70, 140, .2], yawRate:[45, 90, .2], modes:['gps', 'angle'], crashV:2.8,
           uptilt:-30, cells:6, mAh:10000, Imax:180, kQ:.019, cam:'gimbal' } },
 
@@ -949,7 +949,7 @@ const DL_DRONES = [
     facts:[['Range','+20 km'], ['Endurance','+45 min'], ['Weight','12 lb (5.4 kg)'], ['Battery swap','under 10 s']],
     geo:{ style:'bolt', motors:DL_QUAD, arm:350, armW:26, propR:228, blades:2, motorR:26, motorH:34, plateL:560, plateW:150,
           batt:[200, 90, 60], cells:'6S', propCol:'#2a2826', plateR:150, gearH:10 },
-    wt:{frame:750, arms:550, motors:420, esc:80, fc:55, camera:320, wiring:100, shell:350, payload:700, battery:1850, props:165},
+    wt:{frame:750, arms:550, motors:420, esc:80, fc:55, camera:320, wiring:100, shell:410, payload:700, battery:1850, props:165},
     // its own words for the shared steps: nothing here is a belly pod on a range
     stepText:{ payload:'The mission module on the spine: sensors, radios or a warhead, latched on without tools. It sits over the centre of mass, so swapping it changes the handling very little.' },
     fly:{ mass:5.4, twr:2.2, tau:.09, kd:.35, rate:[70, 150, .2], yawRate:[55, 120, .2], modes:['gps', 'sport', 'cine'], crashV:3,
@@ -962,7 +962,7 @@ const DL_DRONES = [
     facts:[['Endurance','80 min'], ['Range','25 km (15.5 mi)'], ['Payload','25 lb (11 kg)'], ['Weight','55 lb (25 kg)']],
     geo:{ style:'heli', motors:[{a:0, dir:1, noProp:true, arrowR:330, thrustR:430}], pos:[[0, 0]], arm:900, rotorR:1900, blades:2, propR:1900, motorR:110, motorH:80,
           tailR:260, tailBlades:2, batt:[400, 240, 120], cells:'6S', propCol:'#2a2826', bellCol:'#332f2a', plateR:420, gearH:100 },
-    wt:{frame:4000, boom:800, motors:2400, esc:280, fc:200, camera:1770, wiring:300, shell:2000, payload:2600, battery:9700, rotor:850},
+    wt:{frame:4100, boom:800, motors:2400, esc:280, fc:200, camera:1770, wiring:300, shell:2000, payload:2600, battery:9700, rotor:850},
     stepText:{ motors:'The engine and the gearbox, not four brushless cans: the engine spins fast, the gearbox trades that speed for torque, and the mast carries all 25 kg in tension.',
                payload:'The payload bay under the belly on a standard rail: a camera, a radar or a cargo pod. A crew slides one out and the next in, and the aircraft re-trims itself.' },
     // the hub at the top of the mast is a rotor head, not a motor can: it carries the pitch links that fly the blades
@@ -1103,15 +1103,15 @@ function world(id){
   const broadTree = (x, y, s = 1) => { const h = 2.6*s;
     O(cylO(x, y, 0, h*.8, .26*s, MAT.bark, 6));
     for (const [dx, dy, dz] of [[.5, .3, .95], [-.4, .5, 1.05], [.1, -.55, .9]]){
-      O(rodO([x, y, h*.55], [x + dx*s, y + dy*s, h*dz], .11*s, MAT.bark), 'tree');
+      O(rodO([x, y, h*.55], [x + dx*s, y + dy*s, h*dz], .11*s, MAT.bark));
       W.col.push({ t:'sph', c:[x + dx*s, y + dy*s, h*dz], r:.62*s }); }
-    O(solid(ballP(x, y, h*1.15, 1.35*s), MAT.leaf2), 'tree');
+    O(solid(ballP(x, y, h*1.15, 1.35*s), MAT.leaf2));
     W.col.push({ t:'sph', c:[x, y, h*1.15], r:1.35*s }, { t:'cyl', x, y, r:.26*s, z0:0, z1:h*.8 }); };
   // a rock: a squat, faceted lump
-  const rock = (x, y, s = 1) => { O(solid(ballP(x, y, s*.45, s), MAT.concrete), 'rock');
+  const rock = (x, y, s = 1) => { O(solid(ballP(x, y, s*.45, s), MAT.concrete));
     W.col.push({ t:'sph', c:[x, y, s*.45], r:s*.9 }); };
   // a bush: a low rounded clump
-  const bush = (x, y, s = 1) => { O(solid(ballP(x, y, s*.4, s*.8), MAT.leaf2), 'bush');
+  const bush = (x, y, s = 1) => { O(solid(ballP(x, y, s*.4, s*.8), MAT.leaf2));
     W.col.push({ t:'sph', c:[x, y, s*.4], r:s*.7 }); };
   const tufts = (n, R, avoid = () => false) => { for (let i = 0; i < n; i++){ const x = (rnd()*2 - 1)*R, y = (rnd()*2 - 1)*R; if (!avoid(x, y)) W.tufts.push([x, y]); } };
   const stripes = (R, w, col) => { for (let x = -R; x < R; x += 2*w) W.decals.push({ p: rectP(x, -R, x + w, R).map(([u, v]) => [u, v, 0]), col }); };
@@ -1421,7 +1421,7 @@ function buildCraft(D){
   } else if (g.style === 'heli'){
     // one mast, a slab body, a long tapering boom, a fin and two skids: the same decks as the assembly drawing
     const blk = MT('#26241f'), dk = MT('#1b1a18'), sil = MAT.steel;
-    zCom = 0; zP = 812*k; h = 860*k;
+    zCom = 420*k; zP = 812*k; h = 860*k;
     // keel beam, then the moulded body: a chamfered slab, a squared nose and a cowling hump behind the mast
     put(boxO(-840*k, -130*k, 296*k, 700*k, 130*k, 320*k, carbon), 'body');
     put(solid(prismF(chamP(-900*k, -210*k, 620*k, 210*k, 55*k), 320*k, 640*k, true), blk), 'body');
@@ -1495,7 +1495,7 @@ function buildCraft(D){
        { x: -2315*k, y: 130*k, z: 560*k - zCom + .002, r: g.tailR*k, dir: 1, blades: g.tailBlades, ch: 0, spinK: 2.6, plane: 'xz', col: g.propCol }]
     : pos.map(([x, y], i) => ({ x, y, z: zPs[i] - zCom + .002, r: g.propR*k, dir: g.motors[i].dir, col: g.propCol }));
   return { D, parts, n, pos, dirs: g.motors.map(m => m.dir), props,
-    foot: g.style === 'heli' ? 0 : zCom, rad: g.style === 'heli' ? 1.15 : armR + (g.style === 'duct' ? (g.ductR + 3)*k : g.propR*k*.8), I: [I, I, I*1.7], h,
+    foot: zCom, rad: g.style === 'heli' ? 1.15 : armR + (g.style === 'duct' ? (g.ductR + 3)*k : g.propR*k*.8), I: [I, I, I*1.7], h,
     camOff: g.style === 'heli' ? [760*k, 0, 240*k - zCom] : null };
 }
 
@@ -1528,7 +1528,7 @@ const lbRank = t => { let r = 0; for (const e of lbAll()) if (e.t <= t) r++; ret
 function recordHit(t, bull){ lbAdd(t, bull); }
 
 function load(){
-  CR = buildCraft(D); W = world(SET.env); S = newState(); SET.drone = D.id; saveSet();
+  CR = buildCraft(D); W = world(SET.env); S = newState(); cam.chase = null; SET.drone = D.id; saveSet();
   document.getElementById('bBuild').href = 'drone-assembly.html?d=' + D.id;
   syncUI(); }
 
@@ -1585,6 +1585,7 @@ const padMem = { L:[0, -1], R:[0, 0], used:false };
 function flash(msg, t = 2.2){ S.msg = msg; S.msgT = t; }
 function tryArm(){
   if (S.crashed) return flash('Crashed: press R (or Reset) for a fresh drone');
+  if (S.hit) return flash('Run complete: press R (or Reset) to fly again');
   const thrLow = S.mode === 'acro' || S.mode === 'angle' ? stick.L[1] < -.9 : true;
   const tilt = Math.acos(clamp(S.R[8], -1, 1))*180/Math.PI;
   if (!thrLow) return flash('Arming blocked: throttle not low. Pull the throttle stick all the way down.');
@@ -1592,7 +1593,7 @@ function tryArm(){
   S.armed = true; S.iErr = [0,0,0]; audioOn(); flash(S.mode === 'acro' ? 'ARMED: props spinning. Acro mode: nothing levels it for you.' : 'ARMED', 1.6);
 }
 function disarm(){ S.armed = false; }
-function reset(){ const keep = S; S = newState(); S.crashes = keep.crashes; S.best = keep.best; S.hits = keep.hits; padMem.L[1] = -1; kb.L[1] = -1; syncUI(); }
+function reset(){ const keep = S; S = newState(); S.crashes = keep.crashes; S.best = keep.best; S.hits = keep.hits; cam.chase = null; padMem.L[1] = -1; kb.L[1] = -1; syncUI(); }
 function crash(why, impact){
   if (S.crashed) return;
   S.crashed = why; S.armed = false; S.crashes++; flash('', 0);
@@ -1669,7 +1670,7 @@ function step(dt){
     // rotor inflow damps vertical motion far harder than a quad's small props do
     Fw = add(mv(R, thrust), add([0, 0, -m*G], add(sc(vrel, -F.kd*sp), add(sc(vrel, -m*.08), [0, 0, -m*.25*vrel[2]]))));
     // the tail rotor: pedal torque plus the main rotor's reaction, which is what a hover trims out
-    const tail = S.armed ? clamp(tq[2]/2.315 + F.kQ*Tsum*.95, -.18*Tmax, .18*Tmax) : 0;
+    const tail = S.armed ? clamp(tq[2]/2.315 + (F.kQ*Tsum*.95)/2.315, -.18*Tmax, .18*Tmax) : 0;
     S.Tt = tail;
     tau = [-hub*thrust[1], hub*thrust[0], 2.315*tail - F.kQ*Tsum];
   } else {
@@ -1940,26 +1941,30 @@ function drawHUD(){
     // distance and bearing to the target
     const dx = T.x - S.pos[0], dy = T.y - S.pos[1], dz = T.z - S.pos[2], dist = Math.hypot(dx, dy, dz);
     const hdg = Math.atan2(dy, dx) - Math.atan2(S.R[3], S.R[0]);
-    const hdgTxt = Math.round((hdg * 180/Math.PI + 540) % 360 - 180);
-    txt(`${dist.toFixed(0)} m   ${hdgTxt > 0 ? 'RIGHT' : hdgTxt < 0 ? 'LEFT' : 'AHEAD'} ${Math.abs(hdgTxt)}°`, x - 0, (fpv ? top + 72 : top + 40), 12, INK, 'right');
+    const rawDeg = hdg * 180/Math.PI;
+    const hdgTxt = Math.round((((rawDeg + 180) % 360) + 360) % 360 - 180);
+    const bearStr = `${dist.toFixed(0)} m   ${hdgTxt > 0 ? 'LEFT' : hdgTxt < 0 ? 'RIGHT' : 'AHEAD'} ${Math.abs(hdgTxt)}°`;
+    if (fpv) osd(bearStr, x, top + 72, 12, 'right'); else txt(bearStr, x, top + 40, 12, INK, 'right');
     // a marker over the bullseye
     const q = toC([T.x, T.y, T.z]);
+    const drawArrow = ang => { const ex = VW/2 + Math.cos(ang)*Math.min(VW, VH)*.35, ey = VH/2 + Math.sin(ang)*Math.min(VW, VH)*.35;
+      cx.save(); cx.translate(ex*DPR, ey*DPR); cx.rotate(ang);
+      cx.beginPath(); cx.moveTo(12*DPR, 0); cx.lineTo(-8*DPR, 8*DPR); cx.lineTo(-8*DPR, -8*DPR); cx.closePath();
+      cx.fillStyle = '#e2483d'; cx.fill(); cx.lineWidth = 1.6*DPR; cx.stroke(); cx.restore(); };
     if (q[2] > cam.near){ const s = scr(q);
       if (s[0] > 0 && s[0] < cv.width && s[1] > 0 && s[1] < cv.height){
         cx.beginPath(); cx.arc(s[0], s[1], 16*DPR, 0, 2*Math.PI); cx.strokeStyle = '#e2483d'; cx.lineWidth = 2*DPR; cx.stroke();
         cx.beginPath(); cx.arc(s[0], s[1], 3*DPR, 0, 2*Math.PI); cx.fillStyle = '#e2483d'; cx.fill(); }
-      else { const ang = Math.atan2(-s[1], s[0]), ex = VW/2 + Math.cos(ang)*Math.min(VW, VH)*.35, ey = VH/2 + Math.sin(ang)*Math.min(VW, VH)*.35;
-        cx.save(); cx.translate(ex*DPR, ey*DPR); cx.rotate(ang);
-        cx.beginPath(); cx.moveTo(12*DPR, 0); cx.lineTo(-8*DPR, 8*DPR); cx.lineTo(-8*DPR, -8*DPR); cx.closePath();
-        cx.fillStyle = '#e2483d'; cx.fill(); cx.lineWidth = 1.6*DPR; cx.stroke(); cx.restore(); } }
+      else drawArrow(Math.atan2(s[1] - cv.height/2, s[0] - cv.width/2)); }
+    else drawArrow(Math.atan2(-q[1], q[0]));
     // the last strike result
     if (S.hit){ const h = S.hit;
       const by = fpv ? top + 96 : VH*.28, bw = Math.min(420, VW - 40);
-      panel(VW/2 - bw/2, by, bw, 72);
-      cx.fillStyle = h.bull ? '#ffe9b0' : '#fbe0d6'; cx.beginPath(); cx.roundRect((VW/2 - bw/2 + 1.5)*DPR, (by + 1.5)*DPR, (bw - 3)*DPR, 69*DPR, 9*DPR); cx.fill();
+      panel(VW/2 - bw/2, by, bw, 90);
+      cx.fillStyle = h.bull ? '#ffe9b0' : '#fbe0d6'; cx.beginPath(); cx.roundRect((VW/2 - bw/2 + 1.5)*DPR, (by + 1.5)*DPR, (bw - 3)*DPR, 87*DPR, 9*DPR); cx.fill();
       txt(h.bull ? 'BULLSEYE' : 'TARGET HIT', VW/2, by + 22, 16, INK, 'center', 800);
       txt(h.t.toFixed(2) + ' s', VW/2, by + 43, 14, INK, 'center', 800);
-      txt(lbRank(h.t) ? '#' + lbRank(h.t) + ' on the board' : 'first entry', VW/2, by + 60, 12, INK, 'center');
+      txt(h.bull ? (lbRank(h.t) ? '#' + lbRank(h.t) + ' on the board' : 'first entry') : `Miss — ${h.off.toFixed(1)} m from bullseye (outer ring)`, VW/2, by + 60, 12, INK, 'center');
       txt('Press R to fly it again', VW/2, by + 78, 11, '#857d6e', 'center'); }
   }
   // the live mixer: a quad shows each motor; a helicopter shows its two controls instead
@@ -2030,7 +2035,7 @@ cv.addEventListener('pointerup', upPad); cv.addEventListener('pointercancel', up
 
 /* ---------- motor sound: a buzz whose pitch follows the motors ---------- */
 let AC = null, osc = null, osc2 = null, gain = null;
-function audioOn(){ if (AC || !SET.sound) return; try { AC = new (window.AudioContext || window.webkitAudioContext)(); osc = AC.createOscillator(); osc2 = AC.createOscillator(); gain = AC.createGain();
+function audioOn(){ if (!SET.sound) return; if (AC){ if (AC.state === 'suspended') AC.resume().catch(() => {}); return; } try { AC = new (window.AudioContext || window.webkitAudioContext)(); osc = AC.createOscillator(); osc2 = AC.createOscillator(); gain = AC.createGain();
   const flt = AC.createBiquadFilter(); flt.type = 'lowpass'; flt.frequency.value = 1400; osc.type = 'sawtooth'; osc2.type = 'square'; osc.connect(flt); osc2.connect(flt); flt.connect(gain); gain.connect(AC.destination); gain.gain.value = 0; osc.start(); osc2.start(); } catch (e) { AC = null; } }
 function audio(){ if (!AC) return; const Tmax = D.fly.twr*D.fly.mass*G/CR.n, sp = S.T.reduce((a, t) => a + Math.sqrt(Math.max(0, t)/Tmax), 0)/CR.n, base = 60 + 900/Math.sqrt(D.geo.propR);
   const on = SET.sound && !S.paused && (S.armed || sp > .02) && !S.crashed; gain.gain.setTargetAtTime(on ? .035 + .05*sp : 0, AC.currentTime, .05);
@@ -2052,11 +2057,12 @@ $('bArm').onclick = e => { S.armed ? disarm() : tryArm(); e.target.blur(); syncU
 $('bReset').onclick = e => { reset(); e.target.blur(); };
 for (const [b, c] of [['bHelp', 'help'], ['bSet', 'set'], ['bHow', 'how'], ['bBoard', 'board']]) $(b).onclick = e => { for (const k of ['help', 'set', 'how', 'board']) $(k).hidden = k !== c || !$(k).hidden; e.target.blur(); if (c === 'set') fillSettings(); if (c === 'board') fillBoard(); };
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('.card').hidden = true);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 function fillBoard(){
   const l = lbAll(), el = $('boardList');
   if (!l.length) el.innerHTML = '<p class="empty">No strikes yet. Pick the <b>Target range</b> environment, fly to the bullseye and hit it.</p>';
   else el.innerHTML = '<table class="lb"><thead><tr><th>#</th><th>Drone</th><th>Time</th></tr></thead><tbody>'
-    + l.map((e, i) => `<tr${e.drone === D.id ? ' class="mine"' : ''}><td>${i + 1}</td><td>${e.name}</td><td class="t">${e.t.toFixed(2)} s</td></tr>`).join('')
+    + l.map((e, i) => `<tr${e.drone === D.id ? ' class="mine"' : ''}><td>${i + 1}</td><td>${esc(e.name)}</td><td class="t">${e.t.toFixed(2)} s</td></tr>`).join('')
     + '</tbody></table>';
   const mine = lbFor();
   $('boardMine').textContent = mine.length
@@ -2105,9 +2111,9 @@ addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
 addEventListener('blur', () => keys.clear());
 
 /* ---------- main loop ---------- */
+const viewQ = Q.get('view'); if (viewQ && views.some(([k]) => k === viewQ)) SET.view = viewQ;
+const envQ = Q.get('env'); if (envQ && ENVS.some(([k]) => k === envQ)) SET.env = envQ;
 load(); barBottom = $('bar').getBoundingClientRect().bottom;
-if (Q.get('view')) SET.view = Q.get('view');
-if (Q.get('env')) { SET.env = Q.get('env'); load(); }
 if (Q.get('autofly')){ S.armed = true; S.mode = Q.get('mode') || S.mode; kb.L[1] = +Q.get('autofly'); stick.L[1] = kb.L[1]; }
 if (!store.get('dl-seen-help', false)){ $('help').hidden = false; store.set('dl-seen-help', true); }
 if (Q.get('help') === '0') $('help').hidden = true;

@@ -18,7 +18,8 @@
 /* Drone Lab assembly: build a drone part by part in the real order, look through it, and see how differential
    thrust flies it. One figure per drone (?d=id); the model and all parts live in drone-draw.js. */
 const dlQ = new URLSearchParams(location.search);
-const DR = dlDrone(dlQ.get('d') || 'freestyle');
+let DR = dlDrone(dlQ.get('d') || 'freestyle');
+if (!DR.ready) DR = DL_DRONES[0];
 const DR_EXT = ddExtent(DR), DR_M = DR_EXT.r*.94, DR_MH = Math.max(1.5, DR_EXT.r*.025);
 const DR_MAT = { l:'#8cc4a6', m:'#6aa585', d:'#3f6f56' };
 DD_O = [DR_M, DR_M, DR_MH];
@@ -52,6 +53,7 @@ const dlTarget = st => {
   return { thr: d ? thr : Array(n).fill(0), r: d === 'roll' ? .16 : 0, p: d === 'pitch' ? .16 : 0, lift: d ? DR_EXT.h*(d === 'climb' ? .7 : .35) : 0 };
 };
 
+const dlPart = k => (DR.partText && DR.partText[k]) || DL_PARTS[k];
 const dlShow = st => i => { const k = DR_STEPS.indexOf(i); if (k < 0) return 0; return k < st.done - 1 ? 1 : k === st.done - 1 ? st.anim : 0; };
 // the weights are keyed by step name, so a drone only carries the parts it actually has
 const dlWeight = st => DR_STEPS.slice(0, st.done).reduce((a, i) => a + (DR.wt[DL_STEPS[i].k] || 0), 0);
@@ -75,8 +77,8 @@ function scene(st){
   // a handful of labels at a time: the outside parts normally, the electronics in see-through
   const want = k > .6 ? ['fc', 'esc', 'gyro', 'rx', 'vtx', 'pdb', 'gps', 'xt60', 'cap', 'wire', 'battery', 'camera', 'payload', 'engine']
     : ['payload', 'module', 'bay', 'plate', 'arm', 'duct', 'shell', 'boom', 'rotor', 'tailrotor', 'mast', 'skid', 'motor', 'prop', 'camera', 'gimbal', 'action', 'battery', 'canopy', 'gear', 'antenna', 'engine', 'hatch', 'fc', 'esc', 'fin'];
-  const lab = Object.entries(mod.labels).filter(([key]) => DL_PARTS[key] && (want.includes(key) || key === st.sel))
-    .sort((a, b) => (b[0] === st.sel) - (a[0] === st.sel) || want.indexOf(a[0]) - want.indexOf(b[0])).slice(0, 9).map(([key, at]) => ({ at, text: DL_PARTS[key][0], on: st.sel === key || stepOf[key] === justPlaced }));
+  const lab = Object.entries(mod.labels).filter(([key]) => dlPart(key) && (want.includes(key) || key === st.sel))
+    .sort((a, b) => (b[0] === st.sel) - (a[0] === st.sel) || want.indexOf(a[0]) - want.indexOf(b[0])).slice(0, 9).map(([key, at]) => ({ at, text: dlPart(key)[0], on: st.sel === key || stepOf[key] === justPlaced }));
   if (lab.length) s += xrCallouts(lab, [DR_M - DR_EXT.r, DR_M + DR_EXT.r, DR_M - DR_EXT.r, DR_M + DR_EXT.r, DR_MH, DR_MH + DR_EXT.h]);
   dlInfo(st);
   return s;
@@ -90,7 +92,7 @@ function dlInfo(st){
   // a drone may reword a shared step for its own hardware (a heli's "motors" step is an engine, not four brushless cans)
   const stepT = sp => (DR.stepText && DR.stepText[sp.k]) || sp.t;
   let h, t;
-  if (st.sel && DL_PARTS[st.sel]){ [h, t] = DL_PARTS[st.sel]; }
+  if (st.sel && dlPart(st.sel)){ [h, t] = dlPart(st.sel); }
   else if (st.demo){ h = 'How it flies: ' + DR_DEMOS[st.demo].label; t = DR_DEMOS[st.demo].t; }
   else if (st.done){ const sp = DL_STEPS[DR_STEPS[st.done - 1]]; h = `Step ${st.done} of ${DR_STEPS.length}: ${sp.name}`; t = stepT(sp); }
   else { h = DR.name + ' (' + DR.cls + ')'; t = DR.blurb + ' ' + DR.facts.map(([a, b]) => a + ': ' + b).join(', ') + '.'; }
@@ -115,6 +117,7 @@ function dlRemove(st){
 }
 function dlBuildAll(st){
   if (st.done >= DR_STEPS.length) return ui.flash('Already fully built');
+  if (st.building) return;
   let t = 0; st.building = true;
   ui.animate(dt => { if (!st.building) return false; t += dt; if (st.anim >= 1 && t > .12){ t = 0; dlPlace(st, 300); } if (st.done >= DR_STEPS.length && st.anim >= 1){ st.building = false; return false; } return true; });
 }
@@ -128,7 +131,8 @@ function dlDemo(st, d){
     st.cur.r += (tg.r - st.cur.r)*a; st.cur.p += (tg.p - st.cur.p)*a; st.cur.lift += (tg.lift - st.cur.lift)*a;
     if (st.demo === 'yaw') st.cur.y -= dt*.9; else { const y0 = Math.round(st.cur.y/(2*Math.PI))*2*Math.PI; st.cur.y += (y0 - st.cur.y)*a; }
     const sp = st.cur.thr.reduce((x, y) => x + y, 0)/st.cur.thr.length; st.spin += dt*900*sp;
-    const idle = !st.demo && sp < .01 && Math.abs(st.cur.r) + Math.abs(st.cur.p) + st.cur.lift < .5 && Math.abs(st.cur.y % (2*Math.PI)) < .01;
+    const yErr = Math.abs(st.cur.y - Math.round(st.cur.y/(2*Math.PI))*2*Math.PI);
+    const idle = !st.demo && sp < .01 && Math.abs(st.cur.r) + Math.abs(st.cur.p) + st.cur.lift < .5 && yErr < .01;
     if (idle){ st.cur = { r:0, p:0, y:0, lift:0, thr: st.cur.thr.map(() => 0) }; dlDemoOn = false; }
     return !idle; });
 }
@@ -167,6 +171,6 @@ addEventListener('keydown', e => {
   e.preventDefault(); ui.render();
 });
 xrMount(() => ui, () => '');
-// back to the hub, in the header
-document.querySelector('header').insertAdjacentHTML('beforeend', '<a href="drone-lab.html" style="color:#231e16;font-size:12px;letter-spacing:.08em;text-transform:uppercase">All drones</a>');
+// back to the hub & 3D/VR view, in the header
+document.querySelector('header').insertAdjacentHTML('beforeend', `<span style="display:inline-flex;gap:14px;align-items:center"><a href="vr/index.html?d=${DR.id}&done=all" style="color:#231e16;font-size:12px;letter-spacing:.08em;text-transform:uppercase">3D / VR</a><a href="drone-lab.html" style="color:#231e16;font-size:12px;letter-spacing:.08em;text-transform:uppercase">All drones</a></span>`);
 </script></body></html>

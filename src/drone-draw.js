@@ -41,11 +41,25 @@ function ddQuads(A, B){
 // a cap polygon turned so its normal points along n, which is the direction the SVG shaded that cap from
 const ddCap = (q, n) => dot(ddNormal(q), n) < 0 ? q.slice().reverse() : q;
 // one part out of several: svg in argument order (so the bytes cannot move), every point, and one vr payload.
-// several solids become one face soup keeping the first mat/shade/w/sil; a merge that leads with a wire keeps the wire
+// solids sharing the exact same mat and shade merge into one face soup; mixed materials/wires become a group
 function ddCat(...sols){
-  const v = sols.map(s => s.vr).filter(Boolean), first = v[0] || null;
-  const faces = first && first.kind === 'solid' ? v.flatMap(x => x.kind === 'solid' ? x.faces : []) : null;
-  return { svg: sols.map(s => s.svg).join(''), pts: sols.flatMap(s => s.pts), vr: first ? (faces ? { ...first, faces } : first) : null };
+  const v = [];
+  for (const s of sols){
+    const r = s && s.vr;
+    if (!r) continue;
+    if (r.kind === 'group') v.push(...r.parts);
+    else v.push(r);
+  }
+  let vr = null;
+  if (v.length === 1) vr = v[0];
+  else if (v.length > 1){
+    const f0 = v[0], m0 = f0.mat;
+    const sameMat = f0.kind === 'solid' && m0 && v.every(x =>
+      x.kind === 'solid' && x.shade === f0.shade && x.mat &&
+      x.mat.l === m0.l && x.mat.m === m0.m && x.mat.d === m0.d);
+    vr = sameMat ? { ...f0, faces: v.flatMap(x => x.faces) } : { kind: 'group', parts: v };
+  }
+  return { svg: sols.map(s => s.svg).join(''), pts: sols.flatMap(s => s.pts), vr };
 }
 
 /* ---------- solids (local coords in, {svg, pts} out, pts in world coords) ---------- */

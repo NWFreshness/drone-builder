@@ -219,13 +219,24 @@ function fatInk(edge, which){
   return l;
 }
 const WIRE_MATS = new Map();
+let wireXRay = false;
 
 export function solidMaterial(){ return SOLID_MAT; }
 
 function wireMaterial(col){
   let m = WIRE_MATS.get(col);
-  if (!m){ m = new THREE.LineBasicMaterial({ color: col, depthTest: false, depthWrite: false, toneMapped: false }); WIRE_MATS.set(col, m); }
+  if (!m){
+    m = new THREE.LineBasicMaterial({ color: col, depthTest: !wireXRay, depthWrite: false, toneMapped: false });
+    WIRE_MATS.set(col, m);
+  }
   return m;
+}
+
+export function setWireXRay(on){
+  const next = !!on;
+  if (next === wireXRay) return;
+  wireXRay = next;
+  for (const m of WIRE_MATS.values()) m.depthTest = !wireXRay;
 }
 
 /* ============================================================
@@ -250,10 +261,15 @@ export function wireLine(vr){
   return line;
 }
 
-/* One part -> a Group of: silhouette (renderOrder -1), body, ink edges (renderOrder 1). */
+/* One part -> a Group of: silhouette (renderOrder -1), body, ink edges (renderOrder 1),
+   or nested sub-part groups when vr.kind === 'group'. */
 export function partMesh(vr){
   const group = new THREE.Group();
   if (!vr) return group;
+  if (vr.kind === 'group'){
+    for (const child of vr.parts || []) group.add(partMesh(child));
+    return group;
+  }
   if (vr.kind === 'wire'){ group.add(wireLine(vr)); return group; }
 
   const faces = vr.faces || [];
@@ -376,4 +392,24 @@ export function shadowMesh(points, z0 = 0){
     depthWrite: false, side: THREE.DoubleSide, toneMapped: false }));
   m.renderOrder = 2;
   return m;
+}
+
+/* Dispose geometries and non-shared materials/textures under root (never shared SOLID_MAT, SIL_MAT,
+   INK_FACE, INK_SIL, or WIRE_MATS). */
+export function disposeObject(root){
+  if (!root) return;
+  const shared = new Set([SOLID_MAT, SIL_MAT, INK_FACE, INK_SIL, ...WIRE_MATS.values()]);
+  const geos = new Set(), mats = new Set();
+  root.traverse(obj => {
+    if (obj.geometry) geos.add(obj.geometry);
+    if (obj.material){
+      const list = Array.isArray(obj.material) ? obj.material : [obj.material];
+      for (const m of list) if (m && !shared.has(m)) mats.add(m);
+    }
+  });
+  for (const g of geos) g.dispose();
+  for (const m of mats){
+    if (m.map) m.map.dispose();
+    m.dispose();
+  }
 }

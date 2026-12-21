@@ -23,8 +23,8 @@
   .card p{margin:0;font-size:12.5px}
   .card dl{display:grid;grid-template-columns:auto 1fr;gap:1px 10px;margin:2px 0 0;font-size:11.5px}
   .card dt{color:var(--muted)} .card dd{margin:0}
-  .card .row{display:flex;gap:8px;margin-top:auto;padding-top:6px;align-items:center}
-  .b{font:inherit;font-size:12px;color:var(--ink);background:var(--paper);border:1.5px solid var(--ink);border-radius:999px;padding:5px 14px;text-decoration:none;box-shadow:2px 2px 0 var(--ink)}
+  .card .row{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:6px;align-items:center}
+  .b{font:inherit;font-size:12px;color:var(--ink);background:var(--paper);border:1.5px solid var(--ink);border-radius:999px;padding:5px 12px;text-decoration:none;box-shadow:2px 2px 0 var(--ink);white-space:nowrap}
   .b.go{background:var(--ink);color:var(--paper)}
   .b:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--ink)}
   .badge{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;border:1.2px solid var(--ink);border-radius:999px;padding:1px 8px;background:#93d3b0}
@@ -42,7 +42,7 @@
     <div><b>3</b><strong>Fly</strong><p>Real stick layout (Mode 2), Betaflight-style rates, motor lag, battery sag and crashes. Plug in your radio as a USB joystick to train on the real thing.</p></div>
   </div>
   <div class="grid" id="grid"></div>
-  <footer>Works offline. Progress and settings stay in this browser. Keyboard: W/S throttle, A/D yaw, arrows pitch and roll, Enter arms.</footer>
+  <footer>Works offline. Progress and settings stay in this browser. 3D / VR requires serving over HTTP, e.g. <code>python3 -m http.server</code>. Keyboard: W/S throttle, A/D yaw, arrows pitch and roll, Enter arms.</footer>
 </div>
 <script src="core.js"></script>
 <script src="drones-data.js"></script>
@@ -64,13 +64,18 @@ function thumb(D, n){
   return `<svg viewBox="${f(vx)} ${f(vy)} ${f(vw)} ${f(vh)}" role="img" aria-label="${D.name}"><defs>${fl}</defs><g filter="url(#hand${n})">${body}</g></svg>`;
 }
 const built = id => { try { return localStorage.getItem('dl-built-' + id) === '1'; } catch (e) { return false; } };
+const readyDrones = DL_DRONES.filter(d => d.ready);
+const builtCount = readyDrones.filter(d => built(d.id)).length;
+if (builtCount > 0){
+  document.querySelector('header').insertAdjacentHTML('beforeend', `<span class="badge">${builtCount}/${readyDrones.length} built</span>`);
+}
 const grid = document.getElementById('grid');
 DL_DRONES.forEach((D, i) => {
   const c = document.createElement('div'); c.className = 'card' + (D.ready ? '' : ' off');
   const badge = D.ready ? (built(D.id) ? '<span class="badge">Built</span>' : '') : '<span class="badge soon">In the hangar</span>';
   c.innerHTML = thumb(D, i) + `<div class="bd"><div class="cls">${D.cls}</div><h2>${D.name}</h2><p>${D.blurb}</p>
     <dl>${D.facts.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>
-    <div class="row">${D.ready ? `<a class="b go" href="drone-assembly.html?d=${D.id}">Build</a><a class="b" href="drone-flight.html?d=${D.id}">Fly</a>` : '<span style="font-size:12px;color:#857d6e">Fixed-wing flight model coming next</span>'} <span style="flex:1"></span>${badge}</div></div>`;
+    <div class="row">${D.ready ? `<a class="b go" href="drone-assembly.html?d=${D.id}">Build</a><a class="b" href="drone-flight.html?d=${D.id}">Fly</a><a class="b" href="vr/index.html?d=${D.id}&done=all">3D / VR</a>` : '<span style="font-size:12px;color:#857d6e">Fixed-wing flight model coming next</span>'} <span style="flex:1"></span>${badge}</div></div>`;
   grid.appendChild(c);
 });
 </script>
