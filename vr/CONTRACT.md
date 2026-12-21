@@ -5,7 +5,7 @@ drawing layer. If you need to change a rule here, change it here first and say w
 
 ## What the project is
 
-`~/Documents/drone-teacher` is an offline, self-contained ink-and-wash 3D explainer. It has no
+`drone-builder` is an offline, self-contained ink-and-wash 3D explainer. It has no
 frameworks and no network at runtime:
 
 - `src/core.js` — hand-rolled renderer: orthographic-ish projection `P(x,y,z)`, free yaw/pitch
@@ -57,6 +57,9 @@ Every helper that returns `{svg, pts}` also returns `vr`, which is `null` unless
 
 // a line: a wire, a spin arc, a leader
 { kind: 'wire', pts: [[x,y,z], ...], col: '#e2483d', w: 0.9 }
+
+// a composite multi-material part (e.g. motor bell + shaft, camera + lens glass)
+{ kind: 'group', parts: [ /* nested solid / wire payloads */ ] }
 ```
 
 Rules:
@@ -69,9 +72,10 @@ Rules:
 - `ddSweep`, `ddDome`, `ddBall`: lofted rings → quads. `ddProp`: blades are already polygons;
   hub comes from `ddCyl`.
 - `ddWire`: `kind:'wire'` through the same points.
-- Add `ddCat(...sols)` that merges `svg` strings **in argument order**, `pts`, and `vr.faces`
-  (or keeps the first wire). Use it in place of the existing manual `a.svg + b.svg` merges so the
-  SVG output stays byte-identical.
+- Add `ddCat(...sols)` that merges `svg` strings **in argument order**, `pts`, and `vr.faces` when
+  all sub-solids share the exact same `mat` and `shade`; otherwise emits `{ kind: 'group', parts }`
+  so every sub-solid/wire preserves its own `mat`, `shade`, `w`, and `sil`. Use it in place of the
+  existing manual `a.svg + b.svg` merges so the SVG output stays byte-identical.
 - `ddModel`'s `add()` stores `vr: sol.vr || null` on the item; the direct `items.push` sites for
   arrows/thrust do the same. Nothing else in `ddModel` changes.
 
@@ -80,9 +84,10 @@ Rules:
 The look is not "toon-lit 3D". It is the SVG renderer's own algorithm carried into 3D:
 
 - **Flat tone per face, baked.** For each face compute `n = ddNormal(poly)` and evaluate the
-  3-band step with a **fixed world sun** `L = norm([-0.45, 0.35, 0.82])` (the flight sim's `SUN`),
-  using the same bands: exterior `step3(dot(n,L), -.15, -.45, m)`, interior
-  `step3(dot(n,L), .6, .05, m)`, `SOFT = .18`. Write the resulting colour into vertex colours.
+  3-band step with a **fixed world sun** matching `core.js` (`AZ0 = 105`, `SHADOW_K = .85`,
+  `SH0 = [SHADOW_K*cos(AZ0), SHADOW_K*sin(AZ0)]`, `SUN = norm([-SH0[0], -SH0[1], 1])`, as baked in
+  `vr-style.js`), using the same bands: exterior `step3(dot(n,SUN), -.15, -.45, m)`, interior
+  `step3(dot(n,SUN), .6, .05, m)`, `SOFT = .18`. Write the resulting colour into vertex colours.
   The shade must **not** follow the head: walking around the model must not re-light it.
 - **Ink.** Every polygon edge gets a black line (dedupe shared edges by rounding coordinates to
   0.01 mm) — that is what the SVG `shape()` stroke does. Each part also gets a silhouette: a

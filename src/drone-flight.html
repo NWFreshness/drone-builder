@@ -266,15 +266,15 @@ function world(id){
   const broadTree = (x, y, s = 1) => { const h = 2.6*s;
     O(cylO(x, y, 0, h*.8, .26*s, MAT.bark, 6));
     for (const [dx, dy, dz] of [[.5, .3, .95], [-.4, .5, 1.05], [.1, -.55, .9]]){
-      O(rodO([x, y, h*.55], [x + dx*s, y + dy*s, h*dz], .11*s, MAT.bark), 'tree');
+      O(rodO([x, y, h*.55], [x + dx*s, y + dy*s, h*dz], .11*s, MAT.bark));
       W.col.push({ t:'sph', c:[x + dx*s, y + dy*s, h*dz], r:.62*s }); }
-    O(solid(ballP(x, y, h*1.15, 1.35*s), MAT.leaf2), 'tree');
+    O(solid(ballP(x, y, h*1.15, 1.35*s), MAT.leaf2));
     W.col.push({ t:'sph', c:[x, y, h*1.15], r:1.35*s }, { t:'cyl', x, y, r:.26*s, z0:0, z1:h*.8 }); };
   // a rock: a squat, faceted lump
-  const rock = (x, y, s = 1) => { O(solid(ballP(x, y, s*.45, s), MAT.concrete), 'rock');
+  const rock = (x, y, s = 1) => { O(solid(ballP(x, y, s*.45, s), MAT.concrete));
     W.col.push({ t:'sph', c:[x, y, s*.45], r:s*.9 }); };
   // a bush: a low rounded clump
-  const bush = (x, y, s = 1) => { O(solid(ballP(x, y, s*.4, s*.8), MAT.leaf2), 'bush');
+  const bush = (x, y, s = 1) => { O(solid(ballP(x, y, s*.4, s*.8), MAT.leaf2));
     W.col.push({ t:'sph', c:[x, y, s*.4], r:s*.7 }); };
   const tufts = (n, R, avoid = () => false) => { for (let i = 0; i < n; i++){ const x = (rnd()*2 - 1)*R, y = (rnd()*2 - 1)*R; if (!avoid(x, y)) W.tufts.push([x, y]); } };
   const stripes = (R, w, col) => { for (let x = -R; x < R; x += 2*w) W.decals.push({ p: rectP(x, -R, x + w, R).map(([u, v]) => [u, v, 0]), col }); };
@@ -584,7 +584,7 @@ function buildCraft(D){
   } else if (g.style === 'heli'){
     // one mast, a slab body, a long tapering boom, a fin and two skids: the same decks as the assembly drawing
     const blk = MT('#26241f'), dk = MT('#1b1a18'), sil = MAT.steel;
-    zCom = 0; zP = 812*k; h = 860*k;
+    zCom = 420*k; zP = 812*k; h = 860*k;
     // keel beam, then the moulded body: a chamfered slab, a squared nose and a cowling hump behind the mast
     put(boxO(-840*k, -130*k, 296*k, 700*k, 130*k, 320*k, carbon), 'body');
     put(solid(prismF(chamP(-900*k, -210*k, 620*k, 210*k, 55*k), 320*k, 640*k, true), blk), 'body');
@@ -658,7 +658,7 @@ function buildCraft(D){
        { x: -2315*k, y: 130*k, z: 560*k - zCom + .002, r: g.tailR*k, dir: 1, blades: g.tailBlades, ch: 0, spinK: 2.6, plane: 'xz', col: g.propCol }]
     : pos.map(([x, y], i) => ({ x, y, z: zPs[i] - zCom + .002, r: g.propR*k, dir: g.motors[i].dir, col: g.propCol }));
   return { D, parts, n, pos, dirs: g.motors.map(m => m.dir), props,
-    foot: g.style === 'heli' ? 0 : zCom, rad: g.style === 'heli' ? 1.15 : armR + (g.style === 'duct' ? (g.ductR + 3)*k : g.propR*k*.8), I: [I, I, I*1.7], h,
+    foot: zCom, rad: g.style === 'heli' ? 1.15 : armR + (g.style === 'duct' ? (g.ductR + 3)*k : g.propR*k*.8), I: [I, I, I*1.7], h,
     camOff: g.style === 'heli' ? [760*k, 0, 240*k - zCom] : null };
 }
 
@@ -691,7 +691,7 @@ const lbRank = t => { let r = 0; for (const e of lbAll()) if (e.t <= t) r++; ret
 function recordHit(t, bull){ lbAdd(t, bull); }
 
 function load(){
-  CR = buildCraft(D); W = world(SET.env); S = newState(); SET.drone = D.id; saveSet();
+  CR = buildCraft(D); W = world(SET.env); S = newState(); cam.chase = null; SET.drone = D.id; saveSet();
   document.getElementById('bBuild').href = 'drone-assembly.html?d=' + D.id;
   syncUI(); }
 
@@ -748,6 +748,7 @@ const padMem = { L:[0, -1], R:[0, 0], used:false };
 function flash(msg, t = 2.2){ S.msg = msg; S.msgT = t; }
 function tryArm(){
   if (S.crashed) return flash('Crashed: press R (or Reset) for a fresh drone');
+  if (S.hit) return flash('Run complete: press R (or Reset) to fly again');
   const thrLow = S.mode === 'acro' || S.mode === 'angle' ? stick.L[1] < -.9 : true;
   const tilt = Math.acos(clamp(S.R[8], -1, 1))*180/Math.PI;
   if (!thrLow) return flash('Arming blocked: throttle not low. Pull the throttle stick all the way down.');
@@ -755,7 +756,7 @@ function tryArm(){
   S.armed = true; S.iErr = [0,0,0]; audioOn(); flash(S.mode === 'acro' ? 'ARMED: props spinning. Acro mode: nothing levels it for you.' : 'ARMED', 1.6);
 }
 function disarm(){ S.armed = false; }
-function reset(){ const keep = S; S = newState(); S.crashes = keep.crashes; S.best = keep.best; S.hits = keep.hits; padMem.L[1] = -1; kb.L[1] = -1; syncUI(); }
+function reset(){ const keep = S; S = newState(); S.crashes = keep.crashes; S.best = keep.best; S.hits = keep.hits; cam.chase = null; padMem.L[1] = -1; kb.L[1] = -1; syncUI(); }
 function crash(why, impact){
   if (S.crashed) return;
   S.crashed = why; S.armed = false; S.crashes++; flash('', 0);
@@ -832,7 +833,7 @@ function step(dt){
     // rotor inflow damps vertical motion far harder than a quad's small props do
     Fw = add(mv(R, thrust), add([0, 0, -m*G], add(sc(vrel, -F.kd*sp), add(sc(vrel, -m*.08), [0, 0, -m*.25*vrel[2]]))));
     // the tail rotor: pedal torque plus the main rotor's reaction, which is what a hover trims out
-    const tail = S.armed ? clamp(tq[2]/2.315 + F.kQ*Tsum*.95, -.18*Tmax, .18*Tmax) : 0;
+    const tail = S.armed ? clamp(tq[2]/2.315 + (F.kQ*Tsum*.95)/2.315, -.18*Tmax, .18*Tmax) : 0;
     S.Tt = tail;
     tau = [-hub*thrust[1], hub*thrust[0], 2.315*tail - F.kQ*Tsum];
   } else {
@@ -1103,26 +1104,30 @@ function drawHUD(){
     // distance and bearing to the target
     const dx = T.x - S.pos[0], dy = T.y - S.pos[1], dz = T.z - S.pos[2], dist = Math.hypot(dx, dy, dz);
     const hdg = Math.atan2(dy, dx) - Math.atan2(S.R[3], S.R[0]);
-    const hdgTxt = Math.round((hdg * 180/Math.PI + 540) % 360 - 180);
-    txt(`${dist.toFixed(0)} m   ${hdgTxt > 0 ? 'RIGHT' : hdgTxt < 0 ? 'LEFT' : 'AHEAD'} ${Math.abs(hdgTxt)}°`, x - 0, (fpv ? top + 72 : top + 40), 12, INK, 'right');
+    const rawDeg = hdg * 180/Math.PI;
+    const hdgTxt = Math.round((((rawDeg + 180) % 360) + 360) % 360 - 180);
+    const bearStr = `${dist.toFixed(0)} m   ${hdgTxt > 0 ? 'LEFT' : hdgTxt < 0 ? 'RIGHT' : 'AHEAD'} ${Math.abs(hdgTxt)}°`;
+    if (fpv) osd(bearStr, x, top + 72, 12, 'right'); else txt(bearStr, x, top + 40, 12, INK, 'right');
     // a marker over the bullseye
     const q = toC([T.x, T.y, T.z]);
+    const drawArrow = ang => { const ex = VW/2 + Math.cos(ang)*Math.min(VW, VH)*.35, ey = VH/2 + Math.sin(ang)*Math.min(VW, VH)*.35;
+      cx.save(); cx.translate(ex*DPR, ey*DPR); cx.rotate(ang);
+      cx.beginPath(); cx.moveTo(12*DPR, 0); cx.lineTo(-8*DPR, 8*DPR); cx.lineTo(-8*DPR, -8*DPR); cx.closePath();
+      cx.fillStyle = '#e2483d'; cx.fill(); cx.lineWidth = 1.6*DPR; cx.stroke(); cx.restore(); };
     if (q[2] > cam.near){ const s = scr(q);
       if (s[0] > 0 && s[0] < cv.width && s[1] > 0 && s[1] < cv.height){
         cx.beginPath(); cx.arc(s[0], s[1], 16*DPR, 0, 2*Math.PI); cx.strokeStyle = '#e2483d'; cx.lineWidth = 2*DPR; cx.stroke();
         cx.beginPath(); cx.arc(s[0], s[1], 3*DPR, 0, 2*Math.PI); cx.fillStyle = '#e2483d'; cx.fill(); }
-      else { const ang = Math.atan2(-s[1], s[0]), ex = VW/2 + Math.cos(ang)*Math.min(VW, VH)*.35, ey = VH/2 + Math.sin(ang)*Math.min(VW, VH)*.35;
-        cx.save(); cx.translate(ex*DPR, ey*DPR); cx.rotate(ang);
-        cx.beginPath(); cx.moveTo(12*DPR, 0); cx.lineTo(-8*DPR, 8*DPR); cx.lineTo(-8*DPR, -8*DPR); cx.closePath();
-        cx.fillStyle = '#e2483d'; cx.fill(); cx.lineWidth = 1.6*DPR; cx.stroke(); cx.restore(); } }
+      else drawArrow(Math.atan2(s[1] - cv.height/2, s[0] - cv.width/2)); }
+    else drawArrow(Math.atan2(-q[1], q[0]));
     // the last strike result
     if (S.hit){ const h = S.hit;
       const by = fpv ? top + 96 : VH*.28, bw = Math.min(420, VW - 40);
-      panel(VW/2 - bw/2, by, bw, 72);
-      cx.fillStyle = h.bull ? '#ffe9b0' : '#fbe0d6'; cx.beginPath(); cx.roundRect((VW/2 - bw/2 + 1.5)*DPR, (by + 1.5)*DPR, (bw - 3)*DPR, 69*DPR, 9*DPR); cx.fill();
+      panel(VW/2 - bw/2, by, bw, 90);
+      cx.fillStyle = h.bull ? '#ffe9b0' : '#fbe0d6'; cx.beginPath(); cx.roundRect((VW/2 - bw/2 + 1.5)*DPR, (by + 1.5)*DPR, (bw - 3)*DPR, 87*DPR, 9*DPR); cx.fill();
       txt(h.bull ? 'BULLSEYE' : 'TARGET HIT', VW/2, by + 22, 16, INK, 'center', 800);
       txt(h.t.toFixed(2) + ' s', VW/2, by + 43, 14, INK, 'center', 800);
-      txt(lbRank(h.t) ? '#' + lbRank(h.t) + ' on the board' : 'first entry', VW/2, by + 60, 12, INK, 'center');
+      txt(h.bull ? (lbRank(h.t) ? '#' + lbRank(h.t) + ' on the board' : 'first entry') : `Miss — ${h.off.toFixed(1)} m from bullseye (outer ring)`, VW/2, by + 60, 12, INK, 'center');
       txt('Press R to fly it again', VW/2, by + 78, 11, '#857d6e', 'center'); }
   }
   // the live mixer: a quad shows each motor; a helicopter shows its two controls instead
@@ -1193,7 +1198,7 @@ cv.addEventListener('pointerup', upPad); cv.addEventListener('pointercancel', up
 
 /* ---------- motor sound: a buzz whose pitch follows the motors ---------- */
 let AC = null, osc = null, osc2 = null, gain = null;
-function audioOn(){ if (AC || !SET.sound) return; try { AC = new (window.AudioContext || window.webkitAudioContext)(); osc = AC.createOscillator(); osc2 = AC.createOscillator(); gain = AC.createGain();
+function audioOn(){ if (!SET.sound) return; if (AC){ if (AC.state === 'suspended') AC.resume().catch(() => {}); return; } try { AC = new (window.AudioContext || window.webkitAudioContext)(); osc = AC.createOscillator(); osc2 = AC.createOscillator(); gain = AC.createGain();
   const flt = AC.createBiquadFilter(); flt.type = 'lowpass'; flt.frequency.value = 1400; osc.type = 'sawtooth'; osc2.type = 'square'; osc.connect(flt); osc2.connect(flt); flt.connect(gain); gain.connect(AC.destination); gain.gain.value = 0; osc.start(); osc2.start(); } catch (e) { AC = null; } }
 function audio(){ if (!AC) return; const Tmax = D.fly.twr*D.fly.mass*G/CR.n, sp = S.T.reduce((a, t) => a + Math.sqrt(Math.max(0, t)/Tmax), 0)/CR.n, base = 60 + 900/Math.sqrt(D.geo.propR);
   const on = SET.sound && !S.paused && (S.armed || sp > .02) && !S.crashed; gain.gain.setTargetAtTime(on ? .035 + .05*sp : 0, AC.currentTime, .05);
@@ -1215,11 +1220,12 @@ $('bArm').onclick = e => { S.armed ? disarm() : tryArm(); e.target.blur(); syncU
 $('bReset').onclick = e => { reset(); e.target.blur(); };
 for (const [b, c] of [['bHelp', 'help'], ['bSet', 'set'], ['bHow', 'how'], ['bBoard', 'board']]) $(b).onclick = e => { for (const k of ['help', 'set', 'how', 'board']) $(k).hidden = k !== c || !$(k).hidden; e.target.blur(); if (c === 'set') fillSettings(); if (c === 'board') fillBoard(); };
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('.card').hidden = true);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 function fillBoard(){
   const l = lbAll(), el = $('boardList');
   if (!l.length) el.innerHTML = '<p class="empty">No strikes yet. Pick the <b>Target range</b> environment, fly to the bullseye and hit it.</p>';
   else el.innerHTML = '<table class="lb"><thead><tr><th>#</th><th>Drone</th><th>Time</th></tr></thead><tbody>'
-    + l.map((e, i) => `<tr${e.drone === D.id ? ' class="mine"' : ''}><td>${i + 1}</td><td>${e.name}</td><td class="t">${e.t.toFixed(2)} s</td></tr>`).join('')
+    + l.map((e, i) => `<tr${e.drone === D.id ? ' class="mine"' : ''}><td>${i + 1}</td><td>${esc(e.name)}</td><td class="t">${e.t.toFixed(2)} s</td></tr>`).join('')
     + '</tbody></table>';
   const mine = lbFor();
   $('boardMine').textContent = mine.length
@@ -1268,9 +1274,9 @@ addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
 addEventListener('blur', () => keys.clear());
 
 /* ---------- main loop ---------- */
+const viewQ = Q.get('view'); if (viewQ && views.some(([k]) => k === viewQ)) SET.view = viewQ;
+const envQ = Q.get('env'); if (envQ && ENVS.some(([k]) => k === envQ)) SET.env = envQ;
 load(); barBottom = $('bar').getBoundingClientRect().bottom;
-if (Q.get('view')) SET.view = Q.get('view');
-if (Q.get('env')) { SET.env = Q.get('env'); load(); }
 if (Q.get('autofly')){ S.armed = true; S.mode = Q.get('mode') || S.mode; kb.L[1] = +Q.get('autofly'); stick.L[1] = kb.L[1]; }
 if (!store.get('dl-seen-help', false)){ $('help').hidden = false; store.set('dl-seen-help', true); }
 if (Q.get('help') === '0') $('help').hidden = true;

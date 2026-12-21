@@ -5,9 +5,11 @@ review: the Quest Browser loads it over USB-forwarded localhost.
 
 ## One-time setup
 
-1. Install the Android platform tools (this machine has none yet):
+1. Install the Android platform tools:
 
-       sudo pacman -S android-tools        # provides adb
+       brew install android-platform-tools   # macOS (Homebrew)
+       sudo apt install adb                  # Ubuntu / Debian
+       sudo pacman -S android-tools          # Arch Linux
 
 2. Enable Developer Mode for the headset: Meta Horizon phone app -> your headset -> Settings ->
    Developer Mode -> on. This also adds "Developer settings" inside the headset.
@@ -65,7 +67,8 @@ page entirely. `vr/vendor/` is committed, so there is no build step and no netwo
 
 - Seated or standing, model at table scale in front of you. Do not put the pilot at 1:1 in the
   air for long sessions; vection is what makes people put the headset down.
-- Snap turn only, never smooth yaw.
+- Snap turn only, never smooth yaw: push the controller thumbstick left/right (`axes[2]` past
+  `±0.65`) to snap-rotate the table `±30°`. Push up/down (`axes[3]`) to step through the build.
 - If a session makes the horizon move, it is the camera rig, not the model: the rig is placed
   once at session start and the model is not parented to the head.
 

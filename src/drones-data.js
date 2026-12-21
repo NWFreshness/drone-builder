@@ -80,7 +80,7 @@ const DL_DRONES = [
     facts:[['Wheelbase','225 mm'], ['Props','5.1 in, 3 blades'], ['Battery','6S 1300 mAh'], ['Weight','about 650 g']],
     geo:{ style:'xplate', motors:DL_QUAD, arm:112, armW:14, propR:65, blades:3, motorR:14, motorH:18, plateL:104, plateW:44,
           standH:28, stack:30.5, action:true, batt:[72, 35, 38], cells:'6S', propCol:'#ef6a4c' },
-    wt:{frame:38, arms:36, motors:132, esc:14, fc:8, camera:28, wiring:18, shell:30, payload:0, battery:210, props:20},
+    wt:{frame:38, arms:36, motors:132, esc:14, fc:8, camera:28, wiring:18, shell:146, payload:0, battery:210, props:20},
     fly:{ mass:.65, twr:9, tau:.035, kd:.055, rate:[200, 670, .54], yawRate:[200, 600, .5], modes:['acro', 'angle'], crashV:8,
           uptilt:30, cells:6, mAh:1300, Imax:150, kQ:.016, cam:'fpv' } },
 
@@ -89,7 +89,7 @@ const DL_DRONES = [
     facts:[['Wheelbase','140 mm'], ['Props','3 in in ducts'], ['Battery','4S 850 mAh'], ['Weight','about 370 g']],
     geo:{ style:'duct', motors:DL_QUAD, arm:70, armW:10, propR:38, blades:3, motorR:9, motorH:12, ductR:41, ductH:24,
           stack:20, batt:[60, 31, 26], cells:'4S', propCol:'#8fd0f0' },
-    wt:{frame:45, arms:40, motors:64, esc:7, fc:6, camera:34, wiring:10, shell:16, payload:0, battery:105, props:8},
+    wt:{frame:45, arms:40, motors:64, esc:7, fc:6, camera:34, wiring:10, shell:36, payload:0, battery:120, props:8},
     fly:{ mass:.37, twr:5, tau:.045, kd:.11, rate:[150, 480, .4], yawRate:[150, 400, .4], modes:['acro', 'angle'], crashV:5.5,
           uptilt:12, cells:4, mAh:850, Imax:60, kQ:.014, cam:'fpv', ducts:true } },
 
@@ -97,7 +97,7 @@ const DL_DRONES = [
     blurb:'A folding sub-250 g camera drone. GPS holds it still when you let go of the sticks.',
     facts:[['Diagonal','247 mm'], ['Props','4 in, 2 blades'], ['Battery','2S 2450 mAh'], ['Weight','249 g']],
     geo:{ style:'shell', motors:DL_QUAD, propR:50, blades:2, motorR:8, cells:'2S', propCol:'#3d3935' },
-    wt:{frame:48, arms:22, motors:28, esc:6, fc:12, camera:32, wiring:4, shell:20, payload:0, battery:77, props:4},
+    wt:{frame:44, arms:22, motors:28, esc:6, fc:12, camera:32, wiring:4, shell:20, payload:0, battery:77, props:4},
     fly:{ mass:.249, twr:2.4, tau:.05, kd:.035, rate:[100, 200, .2], yawRate:[60, 120, .2], modes:['gps', 'sport', 'cine'], crashV:3.2,
           uptilt:-10, cells:2, mAh:2450, Imax:16, kQ:.012, cam:'gimbal' } },
 
@@ -106,7 +106,7 @@ const DL_DRONES = [
     facts:[['Diagonal','1240 mm'], ['Props','18 in, 2 blades'], ['Battery','2 x 6S 16000 mAh'], ['Weight','about 22 kg']],
     geo:{ style:'round', motors:dlRing(8, 22.5), arm:620, propR:228, blades:2, motorR:44, gearH:300, plateR:165, gimbal:'cine',
           cells:'2x 6S', propCol:'#3d3935' },
-    wt:{frame:1900, arms:1600, motors:2800, esc:640, fc:260, camera:4200, wiring:420, shell:380, payload:0, battery:9200, props:560},
+    wt:{frame:1940, arms:1600, motors:2800, esc:640, fc:260, camera:4200, wiring:420, shell:380, payload:0, battery:9200, props:560},
     fly:{ mass:22, twr:1.9, tau:.18, kd:.47, rate:[60, 120, .2], yawRate:[40, 80, .2], modes:['gps', 'angle'], crashV:2.5,
           uptilt:-15, cells:6, mAh:32000, Imax:420, kQ:.02, cam:'gimbal' } },
 
@@ -115,7 +115,7 @@ const DL_DRONES = [
     facts:[['Wheelbase','215 mm'], ['Props','5 in, 3 blades'], ['Battery','6S 1100 mAh'], ['Weight','about 520 g']],
     geo:{ style:'xplate', motors:[{a:35,dir:1},{a:145,dir:-1},{a:215,dir:1},{a:325,dir:-1}], arm:108, armW:13, propR:63, blades:3,
           motorR:14, motorH:17, plateL:96, plateW:34, standH:22, stack:30.5, batt:[70, 34, 34], cells:'6S', propCol:'#f3a6bb' },
-    wt:{frame:30, arms:30, motors:128, esc:14, fc:8, camera:22, wiring:16, shell:22, payload:0, battery:185, props:18},
+    wt:{frame:38, arms:38, motors:136, esc:14, fc:8, camera:22, wiring:16, shell:30, payload:0, battery:200, props:18},
     fly:{ mass:.52, twr:11, tau:.03, kd:.045, rate:[230, 800, .5], yawRate:[200, 600, .5], modes:['acro', 'angle'], crashV:7,
           uptilt:40, cells:6, mAh:1100, Imax:160, kQ:.016, cam:'fpv' } },
 
@@ -124,7 +124,7 @@ const DL_DRONES = [
     facts:[['Wheelbase','315 mm'], ['Props','7 in, 2 blades'], ['Battery','6S 4000 mAh Li-ion'], ['Weight','about 1050 g']],
     geo:{ style:'xplate', motors:DL_QUAD, arm:158, armW:16, propR:89, blades:2, motorR:17, motorH:20, plateL:120, plateW:48,
           standH:30, stack:30.5, gps:true, batt:[72, 44, 42], cells:'6S Li-ion', propCol:'#93d3b0' },
-    wt:{frame:60, arms:64, motors:200, esc:16, fc:9, camera:38, wiring:22, shell:40, payload:0, battery:560, props:24},
+    wt:{frame:60, arms:64, motors:200, esc:16, fc:9, camera:38, wiring:22, shell:57, payload:0, battery:560, props:24},
     fly:{ mass:1.05, twr:4.5, tau:.06, kd:.05, rate:[160, 500, .4], yawRate:[150, 400, .4], modes:['acro', 'angle'], crashV:7,
           uptilt:20, cells:6, mAh:4000, Imax:70, kQ:.017, cam:'fpv' } },
 
@@ -133,7 +133,7 @@ const DL_DRONES = [
     facts:[['Wheelbase','65 mm'], ['Props','31 mm, 4 blades'], ['Battery','1S 300 mAh'], ['Weight','28 g']],
     geo:{ style:'duct', whoop:true, motors:DL_QUAD, arm:23, armW:4, propR:15.5, blades:4, motorR:3.6, motorH:8, ductR:17, ductH:12,
           stack:0, batt:[34, 12, 7], cells:'1S', propCol:'#f4b829' },
-    wt:{frame:4.2, arms:0, motors:7.6, esc:0, fc:3.4, camera:3.2, wiring:0.6, shell:1.2, payload:0, battery:7.2, props:0.8},
+    wt:{frame:4.0, arms:0, motors:7.6, esc:0, fc:3.4, camera:3.2, wiring:0.6, shell:1.2, payload:0, battery:7.2, props:0.8},
     fly:{ mass:.028, twr:3.4, tau:.02, kd:.006, rate:[180, 720, .5], yawRate:[180, 600, .5], modes:['acro', 'angle'], crashV:9,
           uptilt:15, cells:1, mAh:300, Imax:7, kQ:.012, cam:'fpv', ducts:true } },
 
@@ -142,7 +142,7 @@ const DL_DRONES = [
     facts:[['Wheelbase','264 mm'], ['Props','6 in, 3 blades'], ['Battery','4S 4500 mAh'], ['Weight','about 1.15 kg']],
     geo:{ style:'strike', motors:DL_QUAD, arm:132, armW:16, propR:76, blades:3, motorR:16, motorH:19, plateL:110, plateW:62,
           standH:30, stack:30.5, batt:[96, 46, 34], cells:'4S', propCol:'#e2483d' },
-    wt:{frame:105, arms:70, motors:240, esc:18, fc:14, camera:40, wiring:25, shell:110, payload:190, battery:290, props:45},
+    wt:{frame:108, arms:70, motors:240, esc:18, fc:14, camera:40, wiring:25, shell:110, payload:190, battery:290, props:45},
     fly:{ mass:1.15, twr:5.2, tau:.05, kd:.06, rate:[190, 620, .5], yawRate:[170, 520, .45], modes:['acro', 'angle'], crashV:7.5,
           uptilt:25, cells:4, mAh:4500, Imax:90, kQ:.017, cam:'fpv' } },
 
@@ -151,7 +151,7 @@ const DL_DRONES = [
     facts:[['Diagonal','960 mm'], ['Props','15 in, 2 blades'], ['Battery','6S 10000 mAh'], ['Weight','about 7 kg']],
     geo:{ style:'round', motors:dlRing(6, 30), arm:480, propR:190, blades:2, motorR:34, gearH:230, plateR:130, gimbal:'map',
           cells:'6S', propCol:'#3d3935' },
-    wt:{frame:900, arms:600, motors:960, esc:300, fc:180, camera:650, wiring:220, shell:260, payload:0, battery:2600, props:260},
+    wt:{frame:970, arms:600, motors:960, esc:300, fc:180, camera:650, wiring:220, shell:260, payload:0, battery:2600, props:260},
     fly:{ mass:7, twr:2.1, tau:.12, kd:.2, rate:[70, 140, .2], yawRate:[45, 90, .2], modes:['gps', 'angle'], crashV:2.8,
           uptilt:-30, cells:6, mAh:10000, Imax:180, kQ:.019, cam:'gimbal' } },
 
@@ -168,7 +168,7 @@ const DL_DRONES = [
     facts:[['Range','+20 km'], ['Endurance','+45 min'], ['Weight','12 lb (5.4 kg)'], ['Battery swap','under 10 s']],
     geo:{ style:'bolt', motors:DL_QUAD, arm:350, armW:26, propR:228, blades:2, motorR:26, motorH:34, plateL:560, plateW:150,
           batt:[200, 90, 60], cells:'6S', propCol:'#2a2826', plateR:150, gearH:10 },
-    wt:{frame:750, arms:550, motors:420, esc:80, fc:55, camera:320, wiring:100, shell:350, payload:700, battery:1850, props:165},
+    wt:{frame:750, arms:550, motors:420, esc:80, fc:55, camera:320, wiring:100, shell:410, payload:700, battery:1850, props:165},
     // its own words for the shared steps: nothing here is a belly pod on a range
     stepText:{ payload:'The mission module on the spine: sensors, radios or a warhead, latched on without tools. It sits over the centre of mass, so swapping it changes the handling very little.' },
     fly:{ mass:5.4, twr:2.2, tau:.09, kd:.35, rate:[70, 150, .2], yawRate:[55, 120, .2], modes:['gps', 'sport', 'cine'], crashV:3,
@@ -181,7 +181,7 @@ const DL_DRONES = [
     facts:[['Endurance','80 min'], ['Range','25 km (15.5 mi)'], ['Payload','25 lb (11 kg)'], ['Weight','55 lb (25 kg)']],
     geo:{ style:'heli', motors:[{a:0, dir:1, noProp:true, arrowR:330, thrustR:430}], pos:[[0, 0]], arm:900, rotorR:1900, blades:2, propR:1900, motorR:110, motorH:80,
           tailR:260, tailBlades:2, batt:[400, 240, 120], cells:'6S', propCol:'#2a2826', bellCol:'#332f2a', plateR:420, gearH:100 },
-    wt:{frame:4000, boom:800, motors:2400, esc:280, fc:200, camera:1770, wiring:300, shell:2000, payload:2600, battery:9700, rotor:850},
+    wt:{frame:4100, boom:800, motors:2400, esc:280, fc:200, camera:1770, wiring:300, shell:2000, payload:2600, battery:9700, rotor:850},
     stepText:{ motors:'The engine and the gearbox, not four brushless cans: the engine spins fast, the gearbox trades that speed for torque, and the mast carries all 25 kg in tension.',
                payload:'The payload bay under the belly on a standard rail: a camera, a radar or a cargo pod. A crew slides one out and the next in, and the aircraft re-trims itself.' },
     // the hub at the top of the mast is a rotor head, not a motor can: it carries the pitch links that fly the blades

@@ -24,7 +24,11 @@ addEventListener('unhandledrejection', e => ERRORS.push(String(e.reason)));
 
 const INK = 0x231e16, PAPER = '#f2efe7';
 const MONO = 'ui-monospace, SFMono-Regular, Menlo, monospace';
-const DR = dlDrone(Q.get('d') || 'freestyle');
+let DR = dlDrone(Q.get('d') || 'freestyle');
+if (!DR.ready) DR = DL_DRONES[0];
+const IS_HELI = DR.geo && DR.geo.style === 'heli';
+const partInfo = k => (DR.partText && DR.partText[k]) || DL_PARTS[k];
+const escHtml = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /* ---------------- model ---------------- */
 
@@ -49,7 +53,7 @@ if (Q.has('demo') && DL_PARTS && Q.get('demo')){
 /* ---------------- renderer, scene, camera ---------------- */
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(2);                              // 2x DPR: the ink is drawn in device pixels
+renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); // cap at 2x DPR: the ink is drawn in device pixels
 renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.NoToneMapping;             // colours are already final
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -97,19 +101,6 @@ let inkOverride = 0;
   if (px > 0){ inkOverride = px; VS.setInkWidths(px, px*1.55); }
 }
 
-const REF_INK = .0030;                     // ink px per model px: measured off the 2D assembly page
-const _bbW = (bb[1][0] - bb[0][0])*VS.SCALE;
-const _ctr = new THREE.Vector3((bb[0][0] + bb[1][0])/2*VS.SCALE, (bb[0][1] + bb[1][1])/2*VS.SCALE,
-                               (bb[0][2] + bb[1][2])/2*VS.SCALE);
-function fitInk(){
-  if (inkOverride) return;
-  const hpx = renderer.getDrawingBufferSize(_sz).y;
-  const d = Math.max(.05, camera.position.distanceTo(_ctr));
-  const modelPx = _bbW * hpx/(2*Math.tan(camera.fov*Math.PI/360)*d);
-  const face = Math.min(6, Math.max(.85, REF_INK*modelPx));
-  VS.setInkWidths(face, face*1.55);
-}
-
 /* ---------------- ink resolution (device pixels, per eye in XR) ---------------- */
 
 const _sz = new THREE.Vector2();
@@ -123,6 +114,19 @@ function syncInk(){
   if (k === inkKey) return;
   inkKey = k;
   VS.setInkResolution(w, h);
+}
+
+const REF_INK = .0030;                     // ink px per model px: measured off the 2D assembly page
+const _bbW = (bb[1][0] - bb[0][0])*VS.SCALE;
+const _ctr = new THREE.Vector3((bb[0][0] + bb[1][0])/2*VS.SCALE, (bb[0][1] + bb[1][1])/2*VS.SCALE,
+                               (bb[0][2] + bb[1][2])/2*VS.SCALE);
+function fitInk(){
+  if (inkOverride) return;
+  const hpx = renderer.getDrawingBufferSize(_sz).y;
+  const d = Math.max(.05, camera.position.distanceTo(_ctr));
+  const modelPx = _bbW * hpx/(2*Math.tan(camera.fov*Math.PI/360)*d);
+  const face = Math.min(6, Math.max(.85, REF_INK*modelPx));
+  VS.setInkWidths(face, face*1.55);
 }
 syncInk();
 
@@ -163,33 +167,40 @@ let flashTxt = '', flashUntil = 0, hudAt = 0;
 function flash(t){ flashTxt = t; flashUntil = performance.now() + 2200; }
 
 function stepBlurb(){
-  if (st.sel && DL_PARTS[st.sel]) return [DL_PARTS[st.sel][0], DL_PARTS[st.sel][1]];
-  if (st.demo) return ['HOW IT FLIES: ' + st.demo.toUpperCase(), demoText(st.demo)];
+  const selInfo = st.sel && partInfo(st.sel);
+  if (selInfo) return [selInfo[0], selInfo[1]];
+  if (st.demo) return ['HOW IT FLIES: ' + (DEMO_TXT[st.demo]?.label || st.demo).toUpperCase(), demoText(st.demo)];
   if (st.done){
     const i = mod.steps[st.done - 1], sp = DL_STEPS[i];
     return [`STEP ${st.done} OF ${TOTAL}: ${sp.name.toUpperCase()}`, (DR.stepText && DR.stepText[sp.k]) || sp.t];
   }
   return [DR.name.toUpperCase(), DR.blurb];
 }
-const DEMO_TXT = {
-  hover:  'Every motor pushes the same and total thrust equals the weight. Two props spin clockwise and two counter-clockwise: the twists cancel, so it does not spin.',
-  climb:  'Throttle up: all motors speed up together. Thrust is now more than the weight, so the drone accelerates upward. Throttle sets height, not speed.',
-  pitch:  'Pitch forward: the flight controller speeds up the rear motors and slows the front ones. The nose dips and the thrust leans forward.',
-  roll:   'Roll right: the left motors speed up and the right ones slow down, so the drone banks and slides right. Stop the stick and the gyro holds the angle.',
-  yaw:    'Yaw right: the counter-clockwise props speed up and the clockwise ones slow down. The twists no longer cancel, so the frame turns.',
+const DEMO_TXT = IS_HELI ? {
+  hover:  { label:'Hover', t:'Hover: the collective holds every blade at just enough pitch that the disc pushes up exactly the weight, and the tail rotor pushes sideways just hard enough to cancel the torque the mast puts into the body. Nothing moves.' },
+  climb:  { label:'Climb (collective)', t:'Pull collective: every blade bites more air at the same rpm, so the disc makes more thrust than the weight and the machine climbs. Collective sets height, not speed.' },
+  pitch:  { label:'Cyclic forward', t:'Push the cyclic forward: the disc tilts nose-down, the thrust leans forward, and the helicopter accelerates forward instead of up. The cyclic sets direction; the collective still sets how hard it pulls.' },
+  roll:   { label:'Cyclic right', t:'Cyclic right: the disc tilts right, the thrust leans that way and the machine slides right. The body follows the disc; it does not hang under it the way a quad does.' },
+  yaw:    { label:'Yaw (tail rotor)', t:'Press right pedal: the tail rotor bites harder and pushes the tail left, so the nose swings right around the mast. The main rotor keeps twisting the body the other way, so the pedals are what hold a heading.' },
+} : {
+  hover:  { label:'Hover', t:'Every motor pushes the same and total thrust equals the weight. Two props spin clockwise and two counter-clockwise: the twists cancel, so it does not spin.' },
+  climb:  { label:'Climb', t:'Throttle up: all motors speed up together. Thrust is now more than the weight, so the drone accelerates upward. Throttle sets height, not speed.' },
+  pitch:  { label:'Pitch', t:'Pitch forward: the flight controller speeds up the rear motors and slows the front ones. The nose dips and the thrust leans forward.' },
+  roll:   { label:'Roll', t:'Roll right: the left motors speed up and the right ones slow down, so the drone banks and slides right. Stop the stick and the gyro holds the angle.' },
+  yaw:    { label:'Yaw', t:'Yaw right: the counter-clockwise props speed up and the clockwise ones slow down. The twists no longer cancel, so the frame turns.' },
 };
-const demoText = k => DEMO_TXT[k] || '';
+const demoText = k => (DEMO_TXT[k] && DEMO_TXT[k].t) || '';
 
 function drawHud(fps){
   const [h, t] = stepBlurb();
   const rows = [
-    `<b>Drone Lab VR</b>  <span class="dim">${DR.cls}</span>`,
+    `<b>Drone Lab VR</b>  <span class="dim">${escHtml(DR.cls)}</span>`,
     `Step <b>${st.done}/${TOTAL}</b>   Weight <b>${fmtW(weightNow())}</b>   FPS <b>${fps.toFixed(0)}</b>`,
     ``,
-    `<span class="hd">${h}</span><span class="body">${t}</span>`,
+    `<span class="hd">${escHtml(h)}</span><span class="body">${escHtml(t)}</span>`,
   ];
-  if (performance.now() < flashUntil) rows.push(`<span class="flash">${flashTxt}</span>`);
-  if (ERRORS.length) rows.push(`<span class="err">${ERRORS.length} JS error(s): ${ERRORS[0]}</span>`);
+  if (performance.now() < flashUntil) rows.push(`<span class="flash">${escHtml(flashTxt)}</span>`);
+  if (ERRORS.length) rows.push(`<span class="err">${ERRORS.length} JS error(s): ${escHtml(ERRORS[0])}</span>`);
   hud.innerHTML = rows.join('\n');
 }
 
@@ -198,17 +209,75 @@ function drawHud(fps){
 function place(){
   if (st.done >= TOTAL){ flash('Fully built'); return; }
   st.done++; st.anim = 0; st.sel = null; mod.labels.select(null);
+  if (st.done >= TOTAL){ try { localStorage.setItem('dl-built-' + DR.id, '1'); } catch (e) {} }
 }
 function remove(){
   if (!st.done){ flash('Nothing to take off yet'); return; }
-  st.building = false; st.done--; st.anim = 1; st.sel = null; mod.labels.select(null);
+  st.building = false; st.demo = null; st.done--; st.anim = 1; st.sel = null; mod.labels.select(null);
+  syncToolbar();
 }
 function buildAll(){
   if (st.done >= TOTAL){ flash('Already fully built'); return; }
+  if (st.building) return;
   st.building = true; st.timer = 0;
 }
 function reset(){ st.building = false; st.done = 0; st.anim = 1; st.sel = null; st.demo = null; mod.labels.select(null); }
-function toggleXR(){ st.xrTarget = st.xrTarget > .5 ? 0 : 1; }
+function toggleXR(){ st.xrTarget = st.xrTarget > .5 ? 0 : 1; syncToolbar(); }
+
+/* ---------------- desktop toolbar ---------------- */
+
+const toolbar = document.getElementById('toolbar');
+const droneSel = document.getElementById('droneSel');
+const demoSel = document.getElementById('demoSel');
+const lblBtn = document.getElementById('lblBtn');
+const xrBtn = document.getElementById('xrBtn');
+
+function syncToolbar(){
+  if (demoSel) demoSel.value = st.demo || '';
+  if (lblBtn) lblBtn.setAttribute('aria-pressed', String(mod.labels.isOn()));
+  if (xrBtn) xrBtn.setAttribute('aria-pressed', String(st.xrTarget > .5));
+}
+if (toolbar){
+  for (const d of DL_DRONES.filter(x => x.ready)){
+    const o = document.createElement('option');
+    o.value = d.id; o.textContent = d.name;
+    if (d.id === DR.id) o.selected = true;
+    droneSel.appendChild(o);
+  }
+  droneSel.addEventListener('change', () => {
+    const done = st.done >= TOTAL ? 'all' : String(st.done);
+    location.search = `?d=${encodeURIComponent(droneSel.value)}&done=${done}`;
+  });
+  document.getElementById('prevBtn').addEventListener('click', remove);
+  document.getElementById('nextBtn').addEventListener('click', place);
+  document.getElementById('buildBtn').addEventListener('click', buildAll);
+  document.getElementById('resetBtn').addEventListener('click', () => { reset(); syncToolbar(); });
+
+  const restOpt = document.createElement('option');
+  restOpt.value = ''; restOpt.textContent = 'Rest';
+  demoSel.appendChild(restOpt);
+  for (const [k, d] of Object.entries(DEMO_TXT)){
+    const o = document.createElement('option');
+    o.value = k; o.textContent = d.label;
+    demoSel.appendChild(o);
+  }
+  demoSel.addEventListener('change', () => {
+    st.demo = demoSel.value || null;
+    if (st.demo && st.done < TOTAL){
+      st.done = TOTAL; st.anim = 1; st.building = false;
+    }
+    st.sel = null; mod.labels.select(null);
+    syncToolbar();
+  });
+
+  lblBtn.addEventListener('click', () => { mod.labels.show(!mod.labels.isOn()); syncToolbar(); });
+  xrBtn.addEventListener('click', toggleXR);
+
+  document.getElementById('link2d').href = `../drone-assembly.html?d=${encodeURIComponent(DR.id)}`;
+  document.getElementById('linkFly').href = `../drone-flight.html?d=${encodeURIComponent(DR.id)}`;
+  document.getElementById('linkHub').href = `../drone-lab.html`;
+  syncToolbar();
+}
 
 /* ---------------- the 3D part panel (what a headset can actually read) ---------------- */
 
@@ -227,7 +296,7 @@ function wrapText(ctx, text, maxW){
 const panelCache = new Map();
 function panelTexture(key){
   if (panelCache.has(key)) return panelCache.get(key);
-  const [name, blurb] = DL_PARTS[key] || [key.toUpperCase(), ''];
+  const [name, blurb] = partInfo(key) || [key.toUpperCase(), ''];
   const W = 800, H = 340;
   const c = document.createElement('canvas');
   c.width = W; c.height = H;
@@ -253,29 +322,39 @@ panel.renderOrder = 20;
 scene.add(panel);
 
 function showPanel(key){
-  if (!key || !DL_PARTS[key]){ panel.visible = false; return; }
+  if (!key || !partInfo(key)){ panel.visible = false; return; }
   panel.material.map = panelTexture(key);
   panel.material.needsUpdate = true;
   panel.visible = !!renderer.xr.isPresenting;
 }
 
+const _pq = new THREE.Quaternion(), _pp = new THREE.Vector3();
+const _pfwd = new THREE.Vector3(), _pright = new THREE.Vector3();
 function placePanel(cam){
-  const q = new THREE.Quaternion().setFromRotationMatrix(cam.matrixWorld);
-  const p = new THREE.Vector3().setFromMatrixPosition(cam.matrixWorld);
-  const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(q);
-  const right = new THREE.Vector3(1, 0, 0).applyQuaternion(q);
-  panel.position.copy(p).addScaledVector(fwd, 1.0).addScaledVector(right, .16);
-  panel.quaternion.copy(q);
+  _pq.setFromRotationMatrix(cam.matrixWorld);
+  _pp.setFromMatrixPosition(cam.matrixWorld);
+  _pfwd.set(0, 0, -1).applyQuaternion(_pq);
+  _pright.set(1, 0, 0).applyQuaternion(_pq);
+  panel.position.copy(_pp).addScaledVector(_pfwd, 1.0).addScaledVector(_pright, .16);
+  panel.quaternion.copy(_pq);
 }
 
 /* ---------------- desktop picking ---------------- */
 
 const _ray = new THREE.Raycaster();
 const _ndc = new THREE.Vector2();
+function pickTargets(){
+  const out = [];
+  for (const p of mod.parts){
+    if (!p.at.visible) continue;
+    for (const b of p.bodies) out.push(b);
+  }
+  return out;
+}
 function pickAt(cx, cy){
   _ndc.set(cx/innerWidth*2 - 1, -(cy/innerHeight)*2 + 1);
   _ray.setFromCamera(_ndc, camera);
-  const hit = _ray.intersectObjects(mod.parts.filter(p => p.at.visible).map(p => p.at), true)[0];
+  const hit = _ray.intersectObjects(pickTargets(), false)[0];
   const key = hit && keyOf(hit.object);
   if (key) { st.sel = key; mod.labels.select(key); showPanel(key); }
   else { st.sel = null; mod.labels.select(null); panel.visible = false; }
@@ -288,13 +367,13 @@ function keyOf(o){
 /* ---------------- keyboard ---------------- */
 
 addEventListener('keydown', e => {
-  if (/input|textarea|button/i.test(e.target.tagName)) return;
+  if (/input|textarea|button|select/i.test(e.target.tagName)) return;
   const k = e.key.toLowerCase();
   if (k === 'd' || k === 'arrowright' || k === ' ' || k === 'n') place();
   else if (k === 'a' || k === 'arrowleft' || k === 'backspace') remove();
   else if (k === 'b') buildAll();
-  else if (k === 'r') reset();
-  else if (k === 'l') mod.labels.show(!mod.labels.isOn());
+  else if (k === 'r'){ reset(); syncToolbar(); }
+  else if (k === 'l'){ mod.labels.show(!mod.labels.isOn()); syncToolbar(); }
   else if (k === 'x') toggleXR();
   else return;
   e.preventDefault();
@@ -346,7 +425,7 @@ function controllerRay(c){
 }
 function pickFrom(c, dot){
   controllerRay(c);
-  const hit = raycaster.intersectObjects(mod.parts.filter(p => p.at.visible).map(p => p.at), true)[0];
+  const hit = raycaster.intersectObjects(pickTargets(), false)[0];
   if (!hit){ st.sel = null; mod.labels.select(null); panel.visible = false; return; }
   const key = keyOf(hit.object);
   if (!key) return;
@@ -357,19 +436,26 @@ function pickFrom(c, dot){
   dot.visible = true;
 }
 
-/* thumbstick: one build step per push, with a deadzone, because a stick never returns exactly to 0 */
-const stickWas = new Map();
+/* thumbstick: one build step per push (Y) and ±30° snap-turn (X), with a deadzone */
+const stickWasY = new Map();
+const stickWasX = new Map();
+const SNAP_TURN = Math.PI / 6;
 function pollSticks(){
   const s = renderer.xr.getSession();
   if (!s) return;
-  for (const src of s.inputSources){
+  for (let i = 0; i < s.inputSources.length; i++){
+    const src = s.inputSources[i];
     const gp = src.gamepad;
     if (!gp || !gp.axes || gp.axes.length < 4) continue;
-    const id = (src.handedness || 'x') + ':' + (src.index ?? 0);
+    const id = (src.handedness || 'x') + ':' + i;
+    const ax = gp.axes[2] || 0;
     const ay = gp.axes[3] || 0;
-    const was = stickWas.get(id) || 0;
-    if (Math.abs(ay) > .65 && Math.abs(was) <= .65){ if (ay < 0) place(); else remove(); }
-    stickWas.set(id, ay);
+    const wasX = stickWasX.get(id) || 0;
+    const wasY = stickWasY.get(id) || 0;
+    if (Math.abs(ay) > .65 && Math.abs(wasY) <= .65){ if (ay < 0) place(); else remove(); }
+    if (Math.abs(ax) > .65 && Math.abs(wasX) <= .65){ mod.stage.rotation.z += (ax > 0 ? -1 : 1)*SNAP_TURN; }
+    stickWasX.set(id, ax);
+    stickWasY.set(id, ay);
   }
 }
 
@@ -387,7 +473,11 @@ async function enterVR(){
     await renderer.xr.setSession(s);
   } catch (err){ flash('XR: ' + err.message); }
 }
-btn.addEventListener('click', enterVR);
+btn.addEventListener('click', () => {
+  const s = renderer.xr.getSession();
+  if (s) s.end();
+  else enterVR();
+});
 
 renderer.xr.addEventListener('sessionstart', () => {
   // table placement: mat top 0.75 m up, model centre 0.55 m in front (the 5" quad's real size).
@@ -399,6 +489,7 @@ renderer.xr.addEventListener('sessionstart', () => {
   world.position.set(0, .75, -Math.max(.55, r*1.35));
   mod.stage.rotation.z = .55;                           // nose to the right, three-quarter to the user
   btn.textContent = 'Exit VR';
+  if (toolbar) toolbar.hidden = true;
   for (const k of controllers){ k.c.visible = true; k.grip.visible = true; }
   syncInk();
   flash('Point at a part and pull the trigger');
@@ -409,6 +500,7 @@ renderer.xr.addEventListener('sessionend', () => {
   mod.stage.rotation.z = 0;
   panel.visible = false;
   btn.textContent = 'Enter VR';
+  if (toolbar) toolbar.hidden = false;
   for (const k of controllers){ k.c.visible = false; k.grip.visible = false; k.dot.visible = false; }
   placeCam();
   syncInk();
@@ -426,7 +518,6 @@ addEventListener('resize', () => {
 
 /* ---------------- loop ---------------- */
 
-const clock = new THREE.Clock();
 let fps = 0, frames = 0, fpsT = 0, lastT = 0;
 
 renderer.setAnimationLoop(time => {
@@ -459,10 +550,10 @@ renderer.setAnimationLoop(time => {
     pollSticks();
     const eye = cam.cameras && cam.cameras.length ? cam.cameras[0] : cam;
     eye.updateMatrixWorld();
-    const targets = mod.parts.filter(p => p.at.visible).map(p => p.at);
+    const targets = pickTargets();
     for (const c of controllers){
       controllerRay(c.c);
-      const hit = raycaster.intersectObjects(targets, true)[0];
+      const hit = raycaster.intersectObjects(targets, false)[0];
       c.dot.visible = !!hit;
       if (hit) c.dot.position.set(0, 0, -hit.distance);
     }

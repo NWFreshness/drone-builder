@@ -1,0 +1,15 @@
+{
+  "name": "drone-builder",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Offline, zero-framework ink-and-wash 3D drone builder, aerodynamics explainer, 6DoF flight simulator, and WebXR Quest 3 viewer.",
+  "scripts": {
+    "build": "python3 build.py",
+    "build:check": "python3 build.py --check",
+    "test:svg": "node tools/svg-snapshot.js --check",
+    "test:vr": "node tools/vr-payload-smoke.js",
+    "test:suite": "node tools/test-suite.js",
+    "test": "npm run test:svg && npm run test:vr && npm run test:suite && npm run build:check",
+    "serve": "python3 -m http.server 8000"
+  }
+}
